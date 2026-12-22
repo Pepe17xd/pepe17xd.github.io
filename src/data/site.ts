@@ -17,30 +17,46 @@ export interface Project {
     label: string
     nodes: string[]
     note: string
+    linear?: boolean
   }
   features: string[]
   status: string
   statusNote: string
   repositoryUrl: string | null
+  websiteUrl?: string
   demoUrl: string | null
   metrics?: ProjectMetric[]
   metricContext?: string
   selectionReason: string
 }
 
+export interface Recognition {
+  title: string
+  organization: string
+  institution: string
+  date: string
+  duration?: string
+  description: string
+  competencies?: string[]
+  relatedProjectSlug?: string
+  evidencePath?: string
+  evidenceAlt?: string
+}
+
 export const person = {
   name: 'Antony Rosales Esteban',
+  fullName: 'Antony Yonel Rosales Esteban',
   shortName: 'Antony Rosales',
   university: 'Universidad de Ingeniería y Tecnología (UTEC)',
   degree: 'Ciencia de Datos',
   educationPeriod: '2025 — actualidad',
   cycle: 'Próximo a cursar el quinto ciclo',
+  studentStatus: 'Estudiante becario',
+  secondaryInstitution: 'Colegio de Alto Rendimiento (COAR) Junín',
   location: 'Jauja, Junín, Perú',
   email: 'antonyonel17@gmail.com',
   github: 'https://github.com/Pepe17xd',
   availability: 'Disponible para oportunidades remotas',
-  cvPath: null as string | null,
-  cvFilePath: 'public/Antony_Rosales_Esteban_CV.pdf',
   languages: [
     { name: 'Español', level: 'Nativo' },
     { name: 'Inglés', level: 'Básico · A2' },
@@ -53,12 +69,12 @@ export const aboutParagraphs = [
   'Actualmente estudio Ciencia de Datos en UTEC y busco oportunidades para contribuir a proyectos tecnológicos mientras continúo fortaleciendo mis capacidades profesionales.',
 ]
 
-export const projects: Project[] = [
+const projectDefinitions: Project[] = [
   {
     slug: 'nexus-ml-lab',
     name: 'NEXUS ML LAB',
-    category: 'Agentes · Machine Learning',
-    summary: 'Una beta local que organiza experimentos de aprendizaje automático tabular en un flujo de planificación, ejecución y verificación.',
+    category: 'Agentic AI · Machine Learning · Automatización',
+    summary: 'Beta local para automatizar experimentos de Machine Learning con datos tabulares mediante un flujo de planificación, ejecución y verificación.',
     problem: 'Preparar un experimento tabular requiere perfilar datos, decidir el objetivo, comparar modelos y comprobar que los resultados correspondan a lo que se ejecutó.',
     solution: 'NEXUS recibe una instrucción y un CSV, crea un perfil de datos y coordina con LangGraph un flujo local que compara modelos, audita las salidas y genera una entrega reproducible al superar las verificaciones configuradas.',
     contribution: 'Proyecto personal. Desarrollé la beta funcional del motor local y la validé en mi entorno.',
@@ -76,7 +92,7 @@ export const projects: Project[] = [
       'Revisión independiente de métricas, particiones y artefactos antes de generar la entrega.',
     ],
     status: 'Beta 1.0 · CLI local',
-    statusNote: 'La beta documentada se concentra en CSV y no incluye interfaz web, servicio HTTP ni despliegue AWS. El soporte para .plt, .ply y datos 2D/3D está en desarrollo.',
+    statusNote: 'Beta funcional validada localmente para datos tabulares. El procesamiento de archivos .plt, .ply y datos 2D/3D permanece en desarrollo y no se presenta como implementado.',
     repositoryUrl: 'https://github.com/Pepe17xd/NEXUS',
     demoUrl: null,
     selectionReason: 'Es el caso personal con mayor profundidad documentada: combina orquestación, experimentos tabulares, validación y entrega reproducible, con límites técnicos descritos.',
@@ -84,28 +100,29 @@ export const projects: Project[] = [
   {
     slug: 'banana-ai-system',
     name: 'Banana AI',
-    category: 'Visión artificial · Deep learning',
+    category: 'Computer Vision · Deep Learning · API REST',
     summary: 'API de inferencia para clasificar el estado visual de un plátano a partir de una imagen.',
     problem: 'Una aplicación cliente necesita convertir una fotografía en una predicción estructurada sobre el estado visual del fruto.',
     solution: 'Una API FastAPI valida la imagen, aplica controles de calidad y ejecuta un modelo TensorFlow/Keras basado en MobileNetV3Small. Devuelve la predicción como JSON y puede abstenerse cuando la imagen o la confianza no cumplen el umbral configurado.',
-    contribution: 'Repositorio público en mi cuenta. La documentación y el código describen el sistema; el reparto individual por archivo o commit no quedó verificado en esta revisión.',
-    technologies: ['Python', 'TensorFlow', 'Keras', 'MobileNetV3Small', 'FastAPI', 'Docker'],
-    architecture: 'Cliente HTTP → API FastAPI → validación de imagen y control de calidad → preprocesamiento RGB → MobileNetV3Small → calibración y decisión → respuesta JSON.',
+    contribution: 'El repositorio incluye una interfaz de pruebas desarrollada con herramientas de inteligencia artificial para demostrar el uso de la API. Mi contribución individual por archivo o commit no quedó verificada.',
+    technologies: ['Python', 'TensorFlow', 'Keras', 'MobileNetV3', 'FastAPI', 'Docker', 'AWS Academy', 'Vercel'],
+    architecture: 'Interfaz de pruebas desplegada en Vercel y API REST de inferencia con FastAPI, TensorFlow/Keras y MobileNetV3. El backend depende de la disponibilidad de AWS Academy; no se atribuye un servicio AWS específico.',
     diagram: {
       label: 'Recorrido de una predicción',
       nodes: ['Imagen', 'FastAPI', 'Modelo', 'JSON'],
-      note: 'MobileNetV3Small · tres estados · opción de abstención',
+      note: 'MobileNetV3 · tres estados · evaluación experimental histórica',
     },
     features: [
       'Clases de salida: verde, maduro y sobre_maduro; “incierto” es una abstención operativa.',
       'Rutas documentadas: /health, /predict y /predict/esp32.',
       'Control de tamaño y verificaciones heurísticas de calidad de imagen.',
-      'Ejecución local mediante Docker Compose; el firmware ESP32-CAM no está incluido.',
+      'La interfaz de pruebas en Vercel demuestra el uso de la API; su disponibilidad no garantiza que el backend académico responda.',
+      'Backend de inferencia con FastAPI y Docker, sujeto a la disponibilidad de AWS Academy.',
     ],
-    status: 'API local documentada',
-    statusNote: 'El README describe una API local contenerizada para linux/amd64. No incluye firmware ESP32-CAM ni acredita un despliegue remoto en producción.',
+    status: 'Interfaz en Vercel · backend académico',
+    statusNote: 'La aplicación web está desplegada en Vercel. El backend de inferencia depende de AWS Academy, por lo que el frontend puede abrir aunque la API no esté disponible. Las métricas son históricas y no representan rendimiento de producción.',
     repositoryUrl: 'https://github.com/Pepe17xd/ML_estado-de-platanos',
-    demoUrl: null,
+    demoUrl: 'https://ml-platanos.vercel.app/',
     metrics: [
       { label: 'Accuracy histórica', value: '99,01 %' },
       { label: 'Macro F1 histórico', value: '0,9912' },
@@ -116,29 +133,31 @@ export const projects: Project[] = [
   {
     slug: 'arquifusion-corp',
     name: 'ArquiFusion Corp',
-    category: 'Hackathon colaborativo · Full stack',
-    summary: 'Plataforma para centralizar incidencias de maquinaria y facilitar su atención por personal mecánico.',
-    problem: 'El equipo buscó reunir las incidencias de maquinaria en un punto de consulta que ayudara a organizar su atención por parte del personal mecánico.',
-    solution: 'Durante el hackathon, el equipo construyó una plataforma de gestión de incidencias e incorporó flujos con agentes inteligentes como apoyo al proceso.',
-    contribution: 'Participé en el desarrollo de flujos de agentes inteligentes y en tareas de frontend y backend. El proyecto fue colaborativo.',
-    technologies: ['Agentes inteligentes', 'Frontend', 'Backend', 'AWS Academy'],
-    architecture: 'Flujo funcional descrito: registro y centralización de una incidencia → apoyo de flujos de agentes inteligentes → atención por personal mecánico. Los frameworks y componentes internos no se pudieron contrastar en la sesión actual.',
+    category: 'Full Stack · Cloud Computing · Serverless · Agentic AI',
+    summary: 'Plataforma colaborativa de inteligencia operativa para la gestión de flotas, incidencias, mantenimiento, inventario y coordinación de operaciones.',
+    problem: 'Las operaciones de flota requieren reunir incidencias y coordinar su atención entre personas y sistemas de apoyo.',
+    solution: 'El equipo construyó una plataforma de inteligencia operativa con un backend serverless, servicios de autenticación y orquestación, procesamiento inteligente con Gemini y un núcleo de agentes AURA.',
+    contribution: 'Participé en flujos de agentes inteligentes, frontend y backend como integrante del equipo colaborativo. No atribuyo el desarrollo completo del sistema a mi trabajo individual.',
+    technologies: ['Frontend', 'Amazon Cognito', 'AWS Step Functions', 'Gemini', 'AURA', 'AWS Academy', 'Cloudflare Pages'],
+    architecture: 'Frontend desplegado en Cloudflare Pages. Backend serverless sobre infraestructura de AWS Academy; se confirmaron Amazon Cognito, AWS Step Functions, servicios Gemini y el núcleo de agentes AURA. Se listan como componentes sin sugerir un orden ni relaciones internas no documentadas.',
     diagram: {
-      label: 'Atención de incidencias',
-      nodes: ['Incidencia', 'Agentes', 'Equipo mecánico'],
-      note: 'Hackathon · trabajo de equipo · despliegue mediante AWS Academy',
+      label: 'Componentes confirmados · relaciones no especificadas',
+      nodes: ['Frontend · Cloudflare Pages', 'Backend · serverless', 'Amazon Cognito', 'AWS Step Functions', 'Gemini', 'Núcleo de agentes AURA'],
+      linear: false,
+      note: 'Hackathon UTEC 2026-2 · recursos AWS Academy',
     },
     features: [
-      'Gestión y centralización de incidencias de maquinaria.',
-      'Flujos de agentes inteligentes desarrollados durante el hackathon.',
-      'Participación en frontend y backend.',
-      'Despliegue realizado mediante AWS Academy.',
+      'Gestión de flotas, incidencias, mantenimiento, inventario y coordinación operativa.',
+      'Backend serverless con Amazon Cognito y AWS Step Functions entre los componentes confirmados.',
+      'Procesamiento inteligente mediante servicios Gemini y el núcleo de agentes AURA.',
+      'Frontend desplegado en Cloudflare Pages.',
     ],
-    status: 'Proyecto colaborativo de hackathon',
-    statusNote: 'La página pública del repositorio no estuvo accesible desde esta sesión. Esta ficha se limita a los detalles que proporcioné; no atribuye frameworks, métricas ni componentes internos.',
+    status: 'Hackathon interno · UTEC · ciclo 2026-2',
+    statusNote: 'Estos detalles técnicos fueron confirmados por mí, pero no pude contrastar el repositorio ni la aplicación durante esta sesión porque GitHub y el dominio no resolvieron. No es un producto comercial y no se presupone que los datos representen maquinaria real. El funcionamiento de algunas funcionalidades depende de la disponibilidad de la infraestructura académica de AWS Academy.',
     repositoryUrl: 'https://github.com/Pepe17xd/ArquiFusion-Corp',
-    demoUrl: null,
-    selectionReason: 'Aporta evidencia de colaboración en un producto digital y reúne experiencia práctica en agentes, frontend, backend y despliegue académico.',
+    websiteUrl: 'https://arquifusion-corp.pages.dev/',
+    demoUrl: 'https://arquifusion-corp.pages.dev/app',
+    selectionReason: 'Es el caso colaborativo que conecta producto, agentes, desarrollo full stack y cloud, con una contribución individual declarada y acotada.',
   },
   {
     slug: 'tensor-engine',
@@ -167,34 +186,12 @@ export const projects: Project[] = [
     demoUrl: null,
     selectionReason: 'Demuestra trabajo de bajo nivel con memoria, semántica de copia y movimiento, vistas y operaciones matriciales, complementando los proyectos de IA de alto nivel.',
   },
-  {
-    slug: 'aed-articulaciones',
-    name: 'Puntos de articulación en grafos',
-    category: 'Proyecto académico · Algoritmos',
-    summary: 'Implementación de DFS de Tarjan que registra y valida su recorrido antes de convertirlo en una animación educativa.',
-    problem: 'Explicar qué vértices conectan partes de un grafo requiere mostrar tanto la lógica del algoritmo como la evolución de su recorrido.',
-    solution: 'El programa ejecuta DFS de Tarjan, valida los eventos generados y usa esa traza para producir una animación con Manim Community.',
-    contribution: 'Proyecto colaborativo de dos integrantes. El README me identifica como miembro, pero no distribuye el trabajo por persona.',
-    technologies: ['Python 3.11', 'DFS de Tarjan', 'Manim Community', 'LaTeX'],
-    architecture: 'Grafo → run_tarjan (tin / low) → eventos deterministas → validador de traza → escenas Manim.',
-    diagram: {
-      label: 'Del algoritmo a la explicación',
-      nodes: ['Grafo', 'Tarjan', 'Traza', 'Manim'],
-      note: 'Bosque DFS · O(V + E)',
-    },
-    features: [
-      'Procesamiento de grafos conexos y desconectados en O(V + E).',
-      'Traza determinista que registra eventos del algoritmo.',
-      'Rechazo documentado de lazos y aristas paralelas.',
-      'El repositorio incluye un video 720p30 y un informe PDF.',
-    ],
-    status: 'Entrega académica publicada',
-    statusNote: 'El README registra una comprobación en Windows 11 con Python 3.11.9, Manim Community 0.21.0 y PyAV. No ejecuté el código durante la auditoría.',
-    repositoryUrl: 'https://github.com/Pepe17xd/AED-Articulaciones-Proyecto',
-    demoUrl: null,
-    selectionReason: 'Ofrece un caso académico acotado y verificable sobre algoritmos, estructuras de datos y visualización técnica.',
-  },
 ]
+
+const projectOrder = ['arquifusion-corp', 'nexus-ml-lab', 'banana-ai-system', 'tensor-engine']
+export const projects = projectDefinitions
+  .filter((project) => projectOrder.includes(project.slug))
+  .sort((first, second) => projectOrder.indexOf(first.slug) - projectOrder.indexOf(second.slug))
 
 export const skillGroups = [
   {
@@ -228,4 +225,39 @@ export const aiTools = [
   { name: 'OpenAI Codex', use: 'Apoyo para explorar alternativas, trabajar con código y revisar cambios que luego procuro entender.' },
   { name: 'Gemini', use: 'Apoyo para investigar temas y contrastar información.' },
   { name: 'Perplexity', use: 'Apoyo para encontrar fuentes y orientar la investigación.' },
+]
+
+export const recognitions: Recognition[] = [
+  {
+    title: 'Hackathon de Cloud Computing — UTEC',
+    organization: 'Universidad de Ingeniería y Tecnología (UTEC)',
+    institution: 'Curso de Cloud Computing',
+    date: 'Ciclo 2026-2',
+    description: 'Reconocimiento por destacada participación en el hackathon interno, con trabajo de diseño y desarrollo de una solución basada en conceptos de arquitectura serverless.',
+    relatedProjectSlug: 'arquifusion-corp',
+  },
+  {
+    title: 'EDHack — Inteligencia artificial aplicada a la educación',
+    organization: 'AIdea',
+    institution: 'Universidad de Ingeniería y Tecnología (UTEC)',
+    date: '16 de agosto de 2025',
+    duration: '10 horas',
+    description: 'Taller intensivo de prototipado y diseño de soluciones con inteligencia artificial para el ámbito educativo.',
+    competencies: [
+      'Prototipado ágil con inteligencia artificial',
+      'Diseño centrado en el usuario',
+      'Validación problema-solución',
+      'Diseño colaborativo multidisciplinario',
+      'Definición iterativa del problema',
+    ],
+  },
+  {
+    title: 'Mejor uso de la IA — Habla Pro',
+    organization: 'EDHack 2025',
+    institution: 'AIdea · UTEC',
+    date: '16 de agosto de 2025',
+    description: 'Formé parte del equipo Habla Pro, que recibió el reconocimiento al mejor uso de la inteligencia artificial durante EDHack 2025.',
+    evidencePath: 'credentials/edhack-2025-habla-pro.webp',
+    evidenceAlt: 'Insignia grupal EDHack 2025: Mejor uso de la IA, equipo Habla Pro.',
+  },
 ]

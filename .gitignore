@@ -3,6 +3,7 @@ dist/
 .DS_Store
 *.tsbuildinfo
 /private/
+/logros_personales/
 .env
 .env.*
 !.env.example

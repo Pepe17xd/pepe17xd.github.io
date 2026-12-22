@@ -5,13 +5,16 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  Award,
   Braces,
+  Building2,
+  CalendarDays,
   Check,
+  Clock3,
   Cloud,
   Code2,
   Cpu,
   Database,
-  FileText,
   Github,
   GraduationCap,
   Languages,
@@ -21,7 +24,7 @@ import {
   Sun,
   Workflow,
 } from 'lucide-react'
-import { aboutParagraphs, aiTools, person, projects, skillGroups, type Project } from './data/site'
+import { aboutParagraphs, aiTools, person, projects, recognitions, skillGroups, type Project, type Recognition } from './data/site'
 import { projectPath, readProjectSlug } from './routing'
 
 type Theme = 'light' | 'dark'
@@ -52,7 +55,7 @@ function Header({ theme, onToggle, detail = false }: { theme: Theme; onToggle: (
   return (
     <header className="site-header">
       <div className="header-inner">
-        <a className="wordmark" href="#/" aria-label="Antony Rosales Esteban, inicio">
+        <a className="wordmark" href="#/" aria-label={`${person.fullName}, inicio`}>
           <span className="wordmark-name">Antony Rosales Esteban</span>
         </a>
         {detail ? (
@@ -63,6 +66,7 @@ function Header({ theme, onToggle, detail = false }: { theme: Theme; onToggle: (
             <a href="#proyectos">Proyectos</a>
             <a href="#competencias">Competencias</a>
             <a href="#formacion">Formación</a>
+            <a href="#reconocimientos">Reconocimientos</a>
             <a href="#contacto">Contacto</a>
           </nav>
         )}
@@ -110,15 +114,16 @@ function HeroTrace() {
 }
 
 function ProjectDiagram({ project }: { project: Project }) {
+  const linear = project.diagram.linear !== false
   return (
     <div className={`case-diagram diagram-${project.slug}`} role="img" aria-label={`${project.diagram.label}: ${project.diagram.nodes.join(', ')}`}>
       <div className="diagram-topline"><span>{project.diagram.label}</span><Workflow size={17} aria-hidden="true" /></div>
-      <div className="diagram-route">
+      <div className={`diagram-route${linear ? '' : ' diagram-components'}`}>
         {project.diagram.nodes.map((node, index) => (
           <div className="diagram-route-item" key={node}>
             <span className="diagram-node-mark" aria-hidden="true">{index === 0 ? '●' : '○'}</span>
             <span>{node}</span>
-            {index < project.diagram.nodes.length - 1 && <ArrowRight className="diagram-arrow" size={18} aria-hidden="true" />}
+            {linear && index < project.diagram.nodes.length - 1 && <ArrowRight className="diagram-arrow" size={18} aria-hidden="true" />}
           </div>
         ))}
       </div>
@@ -128,8 +133,9 @@ function ProjectDiagram({ project }: { project: Project }) {
 }
 
 function ProjectCard({ project, index }: { project: Project; index: number }) {
+  const spotlight = project.slug === 'arquifusion-corp'
   return (
-    <article className={`project-card project-card-${index + 1}${index === 0 ? ' project-card-featured' : ''}`}>
+    <article className={`project-card project-card-${index + 1}${index === 0 ? ' project-card-featured' : ''}${spotlight ? ' project-card-spotlight' : ''}`}>
       <div className="project-card-copy">
         <div className="project-card-meta"><span>{project.category}</span><span className="project-status"><i aria-hidden="true" />{project.status}</span></div>
         <h3><a href={projectPath(project.slug)}>{project.name}<ArrowUpRight size={24} aria-hidden="true" /></a></h3>
@@ -144,7 +150,9 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
         </ul>
         <div className="project-actions">
           <a className="case-link" href={projectPath(project.slug)}>Ver caso de estudio <ArrowDownRight size={17} aria-hidden="true" /></a>
-          {project.repositoryUrl && <a className="repo-link" href={project.repositoryUrl} target="_blank" rel="noreferrer"><Github size={16} aria-hidden="true" /> GitHub <ArrowUpRight size={14} aria-hidden="true" /></a>}
+          {project.websiteUrl && <a className="demo-link" href={project.websiteUrl} target="_blank" rel="noreferrer">Visitar sitio web <ArrowUpRight size={15} aria-hidden="true" /></a>}
+          {project.demoUrl && <a className="demo-link" href={project.demoUrl} target="_blank" rel="noreferrer">Explorar aplicación <ArrowUpRight size={15} aria-hidden="true" /></a>}
+          {project.repositoryUrl && <a className="repo-link" href={project.repositoryUrl} target="_blank" rel="noreferrer"><Github size={16} aria-hidden="true" /> Ver código fuente <ArrowUpRight size={14} aria-hidden="true" /></a>}
         </div>
       </div>
       <ProjectDiagram project={project} />
@@ -152,7 +160,76 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
   )
 }
 
-function Home({ cvPath }: { cvPath: string | null }) {
+function evidenceSource(recognition: Recognition): string | null {
+  return recognition.evidencePath ? `${import.meta.env.BASE_URL}${recognition.evidencePath}` : null
+}
+
+function RecognitionCard({ recognition, onOpenEvidence }: {
+  recognition: Recognition
+  onOpenEvidence: (recognition: Recognition) => void
+}) {
+  const relatedProject = recognition.relatedProjectSlug ? projects.find((project) => project.slug === recognition.relatedProjectSlug) : undefined
+  const source = evidenceSource(recognition)
+
+  return (
+    <article className={`recognition-card${recognition.relatedProjectSlug ? ' recognition-card-related' : ''}`}>
+      <div className="recognition-card-top">
+        <span className="recognition-symbol" aria-hidden="true"><Award size={21} /></span>
+        <span className="recognition-date"><CalendarDays size={15} aria-hidden="true" />{recognition.date}</span>
+      </div>
+      <h3>{recognition.title}</h3>
+      <div className="recognition-institutions">
+        <span><Building2 size={15} aria-hidden="true" />{recognition.organization}</span>
+        <span>{recognition.institution}</span>
+        {recognition.duration && <span><Clock3 size={15} aria-hidden="true" />{recognition.duration}</span>}
+      </div>
+      <p className="recognition-description">{recognition.description}</p>
+      {recognition.competencies && <ul className="recognition-competencies">
+        {recognition.competencies.map((competency) => <li key={competency}>{competency}</li>)}
+      </ul>}
+      {source && <button className="recognition-evidence" type="button" onClick={() => onOpenEvidence(recognition)} aria-label={`Ampliar imagen: ${recognition.title}`}>
+        <img src={source} alt={recognition.evidenceAlt ?? `Evidencia de ${recognition.title}`} loading="lazy" decoding="async" />
+        <span>Ampliar insignia</span>
+      </button>}
+      <div className="recognition-actions">
+        {relatedProject && <a className="recognition-project-link" href={projectPath(relatedProject.slug)}>Vinculado a {relatedProject.name} <ArrowUpRight size={15} aria-hidden="true" /></a>}
+      </div>
+    </article>
+  )
+}
+
+function EvidenceDialog({ recognition, onClose }: { recognition: Recognition | null; onClose: () => void }) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog) return
+    if (recognition && !dialog.open) dialog.showModal()
+    if (!recognition && dialog.open) dialog.close()
+  }, [recognition])
+
+  const source = recognition ? evidenceSource(recognition) : null
+
+  return (
+    <dialog
+      className="evidence-dialog"
+      ref={dialogRef}
+      aria-labelledby="evidence-dialog-title"
+      onCancel={(event) => { event.preventDefault(); onClose() }}
+      onClose={onClose}
+    >
+      <div className="evidence-dialog-content">
+        <div className="evidence-dialog-heading">
+          <div><span>Reconocimiento</span><h2 id="evidence-dialog-title">{recognition?.title}</h2></div>
+          <button className="evidence-close" type="button" onClick={onClose} autoFocus aria-label="Cerrar evidencia">×</button>
+        </div>
+        {source && <img src={source} alt={recognition?.evidenceAlt ?? recognition?.title ?? 'Insignia del reconocimiento'} />}
+      </div>
+    </dialog>
+  )
+}
+
+function Home({ onOpenEvidence }: { onOpenEvidence: (recognition: Recognition) => void }) {
   const reducedMotion = useReducedMotion()
   return (
     <>
@@ -172,14 +249,8 @@ function Home({ cvPath }: { cvPath: string | null }) {
               <p className="hero-availability"><span aria-hidden="true" />{person.availability}</p>
               <div className="hero-actions">
                 <a className="button button-primary" href="#proyectos">Explorar proyectos <ArrowDownRight size={18} aria-hidden="true" /></a>
-                {cvPath ? (
-                  <a className="button button-secondary" href={cvPath} download><FileText size={17} aria-hidden="true" /> Descargar CV</a>
-                ) : (
-                  <span className="button button-secondary button-disabled" aria-describedby="cv-status"><FileText size={17} aria-hidden="true" /> CV en preparación</span>
-                )}
                 <a className="button button-quiet" href="#contacto">Contactar <ArrowUpRight size={17} aria-hidden="true" /></a>
               </div>
-              {!cvPath && <span id="cv-status" className="sr-only">El enlace de descarga aparecerá cuando se agregue el PDF del CV.</span>}
             </motion.div>
           </div>
           <HeroTrace />
@@ -252,23 +323,35 @@ function Home({ cvPath }: { cvPath: string | null }) {
         <section className="section education-section shell" id="formacion" aria-labelledby="education-title">
           <div className="education-card">
             <div className="education-icon"><GraduationCap size={25} aria-hidden="true" /></div>
-            <div className="education-copy"><span className="section-index">Formación</span><h2 id="education-title">Ciencia de Datos</h2><p>{person.university}</p><span className="education-cycle">{person.cycle}</span></div>
+            <div className="education-copy"><span className="section-index">Formación</span><h2 id="education-title">Ciencia de Datos</h2><p>{person.university}</p><span className="education-cycle">{person.cycle}</span><span className="education-secondary">{person.secondaryInstitution}</span></div>
             <div className="education-period"><span>Periodo</span><strong>{person.educationPeriod}</strong><span className="education-status"><i aria-hidden="true" />En curso</span></div>
           </div>
+          <p className="education-scholarship"><Award size={16} aria-hidden="true" />{person.studentStatus}</p>
           <div className="language-row" aria-label="Idiomas">
             <span><Languages size={17} aria-hidden="true" /> Idiomas</span>
             {person.languages.map((language) => <p key={language.name}><strong>{language.name}</strong><small>{language.level}</small></p>)}
           </div>
         </section>
 
+        <section className="recognitions-section" id="reconocimientos" aria-labelledby="recognitions-title">
+          <div className="shell">
+            <div className="recognitions-heading">
+              <div><span className="section-index">Reconocimientos y formación complementaria</span><h2 id="recognitions-title">Más allá del código.</h2></div>
+              <p>Experiencias de aprendizaje y trabajo colaborativo que complementan mi formación en Ciencia de Datos.</p>
+            </div>
+            <div className="recognitions-grid">
+              {recognitions.map((recognition) => <RecognitionCard key={recognition.title} recognition={recognition} onOpenEvidence={onOpenEvidence} />)}
+            </div>
+          </div>
+        </section>
+
         <section className="contact-section" id="contacto" aria-labelledby="contact-title">
           <div className="shell contact-layout">
-            <div className="contact-copy"><span className="section-index">Contacto</span><h2 id="contact-title">Hablemos de tu próximo proyecto.</h2><p>Busco prácticas remuneradas y oportunidades remotas trainee o junior en desarrollo de software, inteligencia artificial, automatización o datos.</p></div>
+            <div className="contact-copy"><span className="section-index">Contacto</span><h2 id="contact-title">Hablemos de tu próximo proyecto.</h2><p>Busco oportunidades remotas para contribuir al desarrollo de soluciones tecnológicas en software, inteligencia artificial, automatización y ciencia de datos. Abierto a prácticas profesionales y posiciones trainee o junior.</p></div>
             <div className="contact-panel">
               <a className="contact-email" href={`mailto:${person.email}`}><span>{person.email}</span><ArrowUpRight size={21} aria-hidden="true" /></a>
               <a className="contact-github" href={person.github} target="_blank" rel="noreferrer"><Github size={18} aria-hidden="true" /> GitHub <ArrowUpRight size={15} aria-hidden="true" /></a>
-              <span className="contact-location"><MapPin size={17} aria-hidden="true" /> {person.location} · remoto</span>
-              {!cvPath && <p className="cv-note"><FileText size={16} aria-hidden="true" />El CV estará disponible cuando el PDF se incorpore al sitio.</p>}
+              <span className="contact-location"><MapPin size={17} aria-hidden="true" /> {person.location} · disponible para trabajo remoto</span>
             </div>
           </div>
         </section>
@@ -322,8 +405,9 @@ function ProjectDetail({ project }: { project: Project }) {
           </section>}
           <aside className="detail-status"><span className="status-mark" aria-hidden="true" /><div><h2>Estado · {project.status}</h2><p>{project.statusNote}</p></div></aside>
           <div className="detail-links">
-            {project.repositoryUrl && <a className="button button-secondary" href={project.repositoryUrl} target="_blank" rel="noreferrer"><Github size={17} aria-hidden="true" /> Ver repositorio <ArrowUpRight size={15} aria-hidden="true" /></a>}
-            {project.demoUrl && <a className="button button-primary" href={project.demoUrl} target="_blank" rel="noreferrer">Abrir demo <ArrowUpRight size={15} aria-hidden="true" /></a>}
+            {project.websiteUrl && <a className="button button-secondary" href={project.websiteUrl} target="_blank" rel="noreferrer">Visitar sitio web <ArrowUpRight size={15} aria-hidden="true" /></a>}
+            {project.demoUrl && <a className="button button-primary" href={project.demoUrl} target="_blank" rel="noreferrer">Explorar aplicación <ArrowUpRight size={15} aria-hidden="true" /></a>}
+            {project.repositoryUrl && <a className="button button-secondary" href={project.repositoryUrl} target="_blank" rel="noreferrer"><Github size={17} aria-hidden="true" /> Ver código fuente <ArrowUpRight size={15} aria-hidden="true" /></a>}
           </div>
         </div>
       </motion.main>
@@ -336,7 +420,7 @@ function Footer() {
   return (
     <footer className="site-footer">
       <div className="shell footer-inner">
-        <a className="footer-name" href="#/">Antony Rosales Esteban</a>
+        <a className="footer-name" href="#/" aria-label={`${person.fullName}, inicio`}>Antony Rosales Esteban</a>
         <span>Portafolio personal · {currentYear}</span>
         <a className="footer-top" href="#contenido">Volver arriba <ArrowUpRight size={15} aria-hidden="true" /></a>
       </div>
@@ -347,6 +431,7 @@ function Footer() {
 export default function App() {
   const [theme, setTheme] = useState<Theme>(() => storedTheme() ?? 'dark')
   const [projectSlug, setProjectSlug] = useState(() => readProjectSlug(window.location.hash))
+  const [openRecognition, setOpenRecognition] = useState<Recognition | null>(null)
 
   useEffect(() => {
     const syncRoute = () => setProjectSlug(readProjectSlug(window.location.hash))
@@ -384,7 +469,8 @@ export default function App() {
     <>
       <a className="skip-link" href="#contenido">Saltar al contenido</a>
       <Header theme={theme} onToggle={toggleTheme} detail={Boolean(activeProject)} />
-      {activeProject ? <ProjectDetail project={activeProject} /> : <Home cvPath={person.cvPath} />}
+      {activeProject ? <ProjectDetail project={activeProject} /> : <Home onOpenEvidence={setOpenRecognition} />}
+      <EvidenceDialog recognition={openRecognition} onClose={() => setOpenRecognition(null)} />
     </>
   )
 }
