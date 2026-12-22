@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://pepe17xd.github.io/sitemap.xml

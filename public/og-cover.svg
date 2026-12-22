@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#0D1117"/>
+  <path d="M0 535H1200" stroke="#29323D"/>
+  <path d="M790 0V630M870 0V630M950 0V630M1030 0V630M1110 0V630M1190 0V630" stroke="#29323D" stroke-opacity=".5"/>
+  <path d="M778 441H853C892 441 881 252 924 252H1005C1044 252 1031 354 1080 354H1170" stroke="#8795FF" stroke-width="3" stroke-linecap="round"/>
+  <path d="M1005 252H1067C1103 252 1096 166 1140 166H1184" stroke="#465261" stroke-width="2" stroke-dasharray="5 8"/>
+  <circle cx="853" cy="441" r="7" fill="#0D1117" stroke="#AEB9FF" stroke-width="2"/>
+  <circle cx="924" cy="252" r="8" fill="#8795FF" stroke="#F3F5FA" stroke-width="2"/>
+  <circle cx="1005" cy="252" r="7" fill="#0D1117" stroke="#AEB9FF" stroke-width="2"/>
+  <circle cx="1080" cy="354" r="7" fill="#0D1117" stroke="#AEB9FF" stroke-width="2"/>
+  <circle cx="1140" cy="166" r="5" fill="#8795FF"/>
+  <text x="72" y="105" fill="#AEB9FF" font-family="Arial, sans-serif" font-size="22" font-weight="600">Jauja · Junín · Perú</text>
+  <text x="65" y="245" fill="#F3F5FA" font-family="Arial, sans-serif" font-size="96" font-weight="700" letter-spacing="-5">Antony</text>
+  <text x="65" y="344" fill="#F3F5FA" font-family="Arial, sans-serif" font-size="96" font-weight="700" letter-spacing="-5">Rosales Esteban</text>
+  <text x="72" y="432" fill="#F3F5FA" font-family="Arial, sans-serif" font-size="30" font-weight="600">Software. Datos. Inteligencia artificial.</text>
+  <text x="72" y="482" fill="#B3BDCA" font-family="Arial, sans-serif" font-size="22">Construyo soluciones digitales para resolver problemas reales.</text>
+</svg>
